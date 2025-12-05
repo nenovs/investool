@@ -13,9 +13,10 @@ interface Props {
     onAddTag: (code: string, tag: string) => void;
     onRemoveTag: (code: string, tag: string) => void;
     onTogglePin: (code: string, status: 'top' | 'bottom' | null) => void;
+    onRemoveStock: (code: string) => void;
 }
 
-export default function PortfolioPanel({ data, configs, onSelect, selectedCode, filterTag, setFilterTag, onAddTag, onRemoveTag, onTogglePin }: Props) {
+export default function PortfolioPanel({ data, configs, onSelect, selectedCode, filterTag, setFilterTag, onAddTag, onRemoveTag, onTogglePin, onRemoveStock }: Props) {
     const [sortOrder, setSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
 
     // Calculate dynamic tags (appear >= 2 times)
@@ -242,6 +243,23 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
                                         }}
                                     >
                                         ↓
+                                    </button>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            if (confirm('确定要删除吗?')) onRemoveStock(stock.code);
+                                        }}
+                                        className="pin-btn"
+                                        title="删除"
+                                        style={{
+                                            width: '20px', height: '20px', border: '1px solid var(--color-neutral)', background: 'transparent', cursor: 'pointer', fontSize: '12px',
+                                            color: 'var(--color-neutral)',
+                                            borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            transition: 'all 0.2s',
+                                            marginLeft: '4px'
+                                        }}
+                                    >
+                                        ×
                                     </button>
                                 </div>
 
