@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
 
-export default function Navbar() {
+interface Props {
+    activeTab: 'portfolio' | 'market';
+    onTabChange: (tab: 'portfolio' | 'market') => void;
+}
+
+export default function Navbar({ activeTab, onTabChange }: Props) {
     const { theme, colorMode, toggleTheme, toggleColorMode, mounted } = useTheme();
 
     if (!mounted) return null;
@@ -69,9 +74,35 @@ export default function Navbar() {
 
                 <div className="nav-tabs" style={{ display: 'flex', gap: '24px' }}>
                     <div className="nav-tab" style={{ padding: '8px 0', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '14px' }}>仪表盘</div>
-                    <div className="nav-tab" style={{ padding: '8px 0', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '14px' }}>市场行情</div>
+                    <div
+                        className={`nav-tab ${activeTab === 'market' ? 'active' : ''}`}
+                        onClick={() => onTabChange('market')}
+                        style={{
+                            padding: '8px 0',
+                            cursor: 'pointer',
+                            color: activeTab === 'market' ? '#38bdf8' : 'var(--text-secondary)',
+                            borderBottom: activeTab === 'market' ? '2px solid #38bdf8' : '2px solid transparent',
+                            fontSize: '14px',
+                            fontWeight: activeTab === 'market' ? 500 : 400
+                        }}
+                    >
+                        市场行情
+                    </div>
                     <div className="nav-tab" style={{ padding: '8px 0', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '14px' }}>智能分析</div>
-                    <div className="nav-tab active" style={{ padding: '8px 0', cursor: 'pointer', color: '#38bdf8', borderBottom: '2px solid #38bdf8', fontSize: '14px', fontWeight: 500 }}>我的自选</div>
+                    <div
+                        className={`nav-tab ${activeTab === 'portfolio' ? 'active' : ''}`}
+                        onClick={() => onTabChange('portfolio')}
+                        style={{
+                            padding: '8px 0',
+                            cursor: 'pointer',
+                            color: activeTab === 'portfolio' ? '#38bdf8' : 'var(--text-secondary)',
+                            borderBottom: activeTab === 'portfolio' ? '2px solid #38bdf8' : '2px solid transparent',
+                            fontSize: '14px',
+                            fontWeight: activeTab === 'portfolio' ? 500 : 400
+                        }}
+                    >
+                        我的自选
+                    </div>
                 </div>
             </nav>
         </header>
