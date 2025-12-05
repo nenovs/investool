@@ -3,9 +3,10 @@ import React, { useState } from 'react';
 interface Props {
     onSearch: (code: string) => void;
     loading: boolean;
+    placeholder?: string;
 }
 
-export default function SearchSection({ onSearch, loading }: Props) {
+export default function SearchSection({ onSearch, loading, placeholder }: Props) {
     const [input, setInput] = useState('');
 
     const handleSearch = () => {
@@ -30,7 +31,7 @@ export default function SearchSection({ onSearch, loading }: Props) {
                 <input
                     type="text"
                     className="search-input"
-                    placeholder="代码 (e.g. sh600519)"
+                    placeholder={placeholder || "代码 (e.g. sh600519)"}
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}

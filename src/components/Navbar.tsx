@@ -86,7 +86,7 @@ export default function Navbar({ activeTab, onTabChange }: Props) {
                             fontWeight: activeTab === 'market' ? 500 : 400
                         }}
                     >
-                        市场行情
+                        行业板块
                     </div>
                     <div className="nav-tab" style={{ padding: '8px 0', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '14px' }}>智能分析</div>
                     <div
