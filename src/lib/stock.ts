@@ -29,125 +29,143 @@ export interface StockData {
     history?: StockHistory[];
 }
 
-export async function fetchStockData(code: string): Promise<StockData | null> {
+export async function fetchStockHistory(code: string): Promise<StockHistory[]> {
     try {
-        // 1. Fetch Real-time Quote
-        const resQuote = await fetch(`/api/stock?code=${code}&type=quote`);
-        if (!resQuote.ok) return null;
+        const resHistory = await fetch(`/api/stock?code=${code}&type=history&scale=240&datalen=60`);
+        if (resHistory.ok) {
+            const rawHistory = await resHistory.json();
+            if (Array.isArray(rawHistory)) {
+                return rawHistory.map((h: any) => ({
+                    date: h.day,
+                    price: parseFloat(h.close),
+                    volume: parseFloat(h.volume)
+                }));
+            }
+        }
+    } catch (e) {
+        console.warn('Failed to fetch history for', code, e);
+    }
+    return [];
+}
+
+export async function fetchQuotesBatch(codes: string[]): Promise<StockData[]> {
+    if (codes.length === 0) return [];
+
+    try {
+        const resQuote = await fetch(`/api/stock?codes=${codes.join(',')}&type=quote`);
+        if (!resQuote.ok) return [];
         const text = await resQuote.text();
 
-        const match = text.match(/="([^"]+)"/);
-        if (!match) return null;
+        // Response format: var hq_str_sh600519="..."; var hq_str_sz000001="...";
+        const lines = text.split(';').filter(line => line.trim().length > 0);
+        const results: StockData[] = [];
 
-        const data = match[1].split(',');
-        if (data.length < 30) return null;
+        for (const line of lines) {
+            const match = line.match(/hq_str_([^=]+)="([^"]+)"/);
+            if (!match) continue;
 
-        const name = data[0];
-        const open = parseFloat(data[1]);
-        const prevClose = parseFloat(data[2]);
-        const price = parseFloat(data[3]);
-        const high = parseFloat(data[4]);
-        const low = parseFloat(data[5]);
-        const volume = parseFloat(data[8]);
-        const amount = parseFloat(data[9]);
-        const date = data[30];
-        const time = data[31];
+            const code = match[1];
+            const dataStr = match[2];
+            const data = dataStr.split(',');
 
-        const change = price - prevClose;
-        const changePercent = prevClose === 0 ? 0 : (change / prevClose) * 100;
+            if (data.length < 30) continue;
 
-        // Mock advanced metrics (keep these for now as they aren't in the basic quote)
-        // Mock advanced metrics (deterministic based on code to prevent flashing)
-        const hash = code.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-        const seededRandom = (seed: number) => {
-            const x = Math.sin(hash + seed) * 10000;
-            return x - Math.floor(x);
-        };
+            const name = data[0];
+            const open = parseFloat(data[1]);
+            const prevClose = parseFloat(data[2]);
+            const price = parseFloat(data[3]);
+            const high = parseFloat(data[4]);
+            const low = parseFloat(data[5]);
+            const volume = parseFloat(data[8]);
+            const amount = parseFloat(data[9]);
+            const date = data[30];
+            const time = data[31];
 
-        const turnoverRate = seededRandom(1) * 5 + 0.5;
-        const limitUpCount = Math.floor(seededRandom(2) * 3);
-        const mainForceNetBuy = (seededRandom(3) - 0.5) * 100000000;
-        const pe = seededRandom(4) * 50 + 5;
-        const pb = seededRandom(5) * 5 + 0.5;
-        const marketCap = seededRandom(6) * 100000000000 + 1000000000;
-        const industries = ['Technology', 'Finance', 'Healthcare', 'Energy', 'Consumer'];
-        const industry = industries[Math.floor(seededRandom(7) * industries.length)];
-        const institutionalHoldings = seededRandom(8) * 60 + 5;
+            const change = price - prevClose;
+            const changePercent = prevClose === 0 ? 0 : (change / prevClose) * 100;
 
-        // 2. Fetch History Data
-        let history: StockHistory[] = [];
-        try {
-            const resHistory = await fetch(`/api/stock?code=${code}&type=history&scale=240&datalen=60`);
-            if (resHistory.ok) {
-                const rawHistory = await resHistory.json();
-                // Sina returns: [{day:"2023-10-27", open:"...", high:"...", low:"...", close:"...", volume:"..."}, ...]
-                if (Array.isArray(rawHistory)) {
-                    history = rawHistory.map((h: any) => ({
-                        date: h.day,
-                        price: parseFloat(h.close),
-                        volume: parseFloat(h.volume)
-                    }));
-                }
-            }
+            // Mock advanced metrics (deterministic based on code)
+            const hash = code.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            const seededRandom = (seed: number) => {
+                const x = Math.sin(hash + seed) * 10000;
+                return x - Math.floor(x);
+            };
 
-            // Ensure the latest real-time data is in history
-            if (history.length > 0) {
-                const lastHistoryDate = history[history.length - 1].date;
-                if (lastHistoryDate !== date && date) {
-                    // If the API hasn't returned today's data yet (or it's a new trading day), append current quote
-                    history.push({
-                        date: date,
-                        price: price,
-                        volume: volume
-                    });
-                } else if (lastHistoryDate === date) {
-                    // Update the last entry with latest real-time info (price/volume might change during the day)
-                    history[history.length - 1] = {
-                        date: date,
-                        price: price,
-                        volume: volume
-                    };
-                }
-            } else if (date) {
-                // If history failed or empty, at least show current point
-                history.push({
-                    date: date,
-                    price: price,
-                    volume: volume
-                });
-            }
-        } catch (e) {
-            console.warn('Failed to fetch history', e);
+            const turnoverRate = seededRandom(1) * 5 + 0.5;
+            const limitUpCount = Math.floor(seededRandom(2) * 3);
+            const mainForceNetBuy = (seededRandom(3) - 0.5) * 100000000;
+            const pe = seededRandom(4) * 50 + 5;
+            const pb = seededRandom(5) * 5 + 0.5;
+            const marketCap = seededRandom(6) * 100000000000 + 1000000000;
+            const industries = ['Technology', 'Finance', 'Healthcare', 'Energy', 'Consumer'];
+            const industry = industries[Math.floor(seededRandom(7) * industries.length)];
+            const institutionalHoldings = seededRandom(8) * 60 + 5;
+
+            results.push({
+                code,
+                name,
+                price,
+                change,
+                changePercent,
+                open,
+                prevClose,
+                high,
+                low,
+                volume,
+                amount,
+                date,
+                time,
+                turnoverRate,
+                limitUpCount,
+                mainForceNetBuy,
+                pe,
+                pb,
+                marketCap,
+                industry,
+                institutionalHoldings
+            });
         }
 
-        return {
-            code,
-            name,
-            price,
-            change,
-            changePercent,
-            open,
-            prevClose,
-            high,
-            low,
-            volume,
-            amount,
-            date,
-            time,
-            turnoverRate,
-            limitUpCount,
-            mainForceNetBuy,
-            pe,
-            pb,
-            marketCap,
-            industry,
-            institutionalHoldings,
-            history
-        };
+        return results;
     } catch (e) {
-        console.error(e);
-        return null;
+        console.error('Batch fetch error:', e);
+        return [];
     }
+}
+
+// Keep the original single fetch for backward compatibility if needed, but implemented using batch
+export async function fetchStockData(code: string): Promise<StockData | null> {
+    const quotes = await fetchQuotesBatch([code]);
+    if (quotes.length === 0) return null;
+
+    const quote = quotes[0];
+    const history = await fetchStockHistory(code);
+
+    // Merge history with latest quote
+    if (history.length > 0) {
+        const lastHistoryDate = history[history.length - 1].date;
+        if (lastHistoryDate !== quote.date && quote.date) {
+            history.push({
+                date: quote.date,
+                price: quote.price,
+                volume: quote.volume
+            });
+        } else if (lastHistoryDate === quote.date) {
+            history[history.length - 1] = {
+                date: quote.date,
+                price: quote.price,
+                volume: quote.volume
+            };
+        }
+    } else if (quote.date) {
+        history.push({
+            date: quote.date,
+            price: quote.price,
+            volume: quote.volume
+        });
+    }
+
+    return { ...quote, history };
 }
 
 export function formatNumber(num: number, decimals = 2) {
