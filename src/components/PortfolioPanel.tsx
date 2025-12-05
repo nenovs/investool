@@ -216,30 +216,32 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
                                     <div className="stock-code" style={{ fontSize: '11px', color: 'var(--text-secondary)', fontFamily: "'Courier New', monospace" }}>{stock.code}</div>
                                 </div>
 
-                                <div className="stock-pin-controls group-hover:opacity-100 transition-opacity" style={{ display: 'flex', gap: '4px', opacity: 0 }}>
+                                <div className="stock-pin-controls" style={{ display: 'flex', gap: '2px', marginLeft: 'auto', marginRight: '8px' }}>
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onTogglePin(stock.code, 'top'); }}
                                         className={`pin-btn ${pinStatus === 'top' ? 'active' : ''}`}
                                         title="置顶"
                                         style={{
-                                            width: '18px', height: '18px', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '10px',
-                                            color: pinStatus === 'top' ? '#38bdf8' : 'var(--text-secondary)',
-                                            borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                            width: '20px', height: '20px', border: '1px solid var(--color-neutral)', background: pinStatus === 'top' ? 'var(--color-neutral)' : 'transparent', cursor: 'pointer', fontSize: '12px',
+                                            color: pinStatus === 'top' ? '#0f172a' : 'var(--color-neutral)',
+                                            borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            transition: 'all 0.2s'
                                         }}
                                     >
-                                        📌
+                                        ↑
                                     </button>
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onTogglePin(stock.code, 'bottom'); }}
                                         className={`pin-btn ${pinStatus === 'bottom' ? 'active' : ''}`}
                                         title="置底"
                                         style={{
-                                            width: '18px', height: '18px', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '10px',
-                                            color: pinStatus === 'bottom' ? 'var(--text-primary)' : 'var(--text-secondary)',
-                                            borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                            width: '20px', height: '20px', border: '1px solid var(--color-neutral)', background: pinStatus === 'bottom' ? 'var(--color-neutral)' : 'transparent', cursor: 'pointer', fontSize: '12px',
+                                            color: pinStatus === 'bottom' ? '#0f172a' : 'var(--color-neutral)',
+                                            borderRadius: '4px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                            transition: 'all 0.2s'
                                         }}
                                     >
-                                        📍
+                                        ↓
                                     </button>
                                 </div>
 
