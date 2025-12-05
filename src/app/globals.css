@@ -17,13 +17,57 @@
   box-sizing: border-box;
 }
 
+:root {
+  /* Default Theme (Dark) */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-color: rgba(148, 163, 184, 0.1);
+  --color-accent: #38bdf8;
+
+  /* Default Color Mode (Red Up / Green Down) */
+  --color-up: #f87171;
+  --color-down: #4ade80;
+}
+
+/* Light Theme Override */
+[data-theme='light'] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border-color: rgba(148, 163, 184, 0.2);
+  --color-accent: #0284c7;
+}
+
+/* Green Up / Red Down Mode Override */
+[data-color-mode='green-up'] {
+  --color-up: #4ade80;
+  --color-down: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-  color: #e2e8f0;
+  background: var(--bg-primary);
+  /* Changed to variable */
+  color: var(--text-primary);
+  /* Changed to variable */
   min-height: 100vh;
   padding: 12px;
   overflow: hidden;
+  transition: background 0.3s, color 0.3s;
+  /* Smooth transition */
 }
 
 .container {
@@ -34,9 +78,10 @@ body {
   flex-direction: column;
 }
 
-/* 头部导航 */
+/* --- Components --- */
+
+/* Header */
 .header {
-  background: rgba(15, 23, 42, 0.7);
   backdrop-filter: blur(10px);
   padding: 12px 20px;
   border-radius: 12px;

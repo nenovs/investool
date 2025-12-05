@@ -9,7 +9,7 @@ import { usePortfolio } from '@/hooks/usePortfolio';
 import { fetchStockData, fetchQuotesBatch, fetchStockHistory, StockData } from '@/lib/stock';
 
 export default function Home() {
-  const { portfolio, addStock, removeStock, updateStock, addTag, removeTag, isLoaded } = usePortfolio();
+  const { portfolio, addStock, removeStock, updateStock, addTag, removeTag, togglePin, isLoaded } = usePortfolio();
   const [stockData, setStockData] = useState<StockData[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
@@ -177,6 +177,7 @@ export default function Home() {
           setFilterTag={setFilterTag}
           onAddTag={addTag}
           onRemoveTag={removeTag}
+          onTogglePin={togglePin}
         />
 
         <DetailPanel stock={selectedStock} />

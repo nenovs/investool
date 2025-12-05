@@ -6,6 +6,7 @@ export interface UserStockConfig {
     cost?: number;
     shares?: number;
     notes?: string;
+    pinStatus?: 'top' | 'bottom' | null;
 }
 
 export function usePortfolio() {
@@ -43,6 +44,17 @@ export function usePortfolio() {
         setPortfolio(portfolio.map(p => p.code === code ? { ...p, ...updates } : p));
     };
 
+    const togglePin = (code: string, status: 'top' | 'bottom' | null) => {
+        setPortfolio(portfolio.map(p => {
+            if (p.code === code) {
+                // If clicking the same status, toggle off (set to null)
+                const newStatus = p.pinStatus === status ? null : status;
+                return { ...p, pinStatus: newStatus };
+            }
+            return p;
+        }));
+    };
+
     const addTag = (code: string, tag: string) => {
         setPortfolio(prev => prev.map(p => {
             if (p.code === code && !p.tags.includes(tag)) {
@@ -61,5 +73,5 @@ export function usePortfolio() {
         }));
     };
 
-    return { portfolio, addStock, removeStock, updateStock, addTag, removeTag, isLoaded };
+    return { portfolio, addStock, removeStock, updateStock, togglePin, addTag, removeTag, isLoaded };
 }
