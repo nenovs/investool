@@ -1,187 +1,204 @@
-import React, { useMemo } from 'react';
 import { StockData } from '@/lib/stock';
 import { analyzeStock } from '@/lib/analysis';
-import StockChart from './StockChart';
+import { useTheme } from '@/hooks/useTheme';
 
-interface DetailPanelProps {
+interface Props {
     stock: StockData | null;
+    onClose: () => void;
 }
 
-export default function DetailPanel({ stock }: DetailPanelProps) {
-    const [range, setRange] = React.useState<5 | 10 | 30 | 60>(30);
+export default function DetailPanel({ stock, onClose }: Props) {
+    const { colorMode } = useTheme();
 
-    // Calculate change based on range
-    const periodData = useMemo(() => {
-        if (!stock || !stock.history || stock.history.length === 0) {
-            return stock ? { price: stock.price, change: stock.change, changePercent: stock.changePercent } : null;
-        }
-
-        const history = stock.history;
-        const endIndex = history.length - 1;
-        const startIndex = Math.max(0, endIndex - range + 1); // +1 because range includes today
-
-        const startPrice = history[startIndex].price;
-        const endPrice = history[endIndex].price;
-
-        const change = endPrice - startPrice;
-        const changePercent = startPrice === 0 ? 0 : (change / startPrice) * 100;
-
-        return { price: endPrice, change, changePercent };
-    }, [stock, range]);
-
-    // Mock Institutional Data
-    const targetPrices = useMemo(() => {
-        if (!stock) return [];
-        const current = stock.price;
-        return [
-            { broker: '华泰证券', price: current * (1 + Math.random() * 0.2), date: '2025-11-02' },
-            { broker: '中金公司', price: current * (1 + Math.random() * 0.15), date: '2025-11-27' },
-            { broker: '广发证券', price: current * (1 + Math.random() * 0.25), date: '2025-11-27' },
-        ].sort((a, b) => b.price - a.price);
-    }, [stock]);
-
-    if (!stock || !periodData) {
+    if (!stock) {
         return (
-            <div className="detail-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
-                请在左侧选择一支股票查看详情
+            <div className="detail-panel" style={{
+                background: 'var(--bg-card)',
+                backdropFilter: 'var(--glass)',
+                borderRadius: '12px',
+                boxShadow: 'var(--shadow)',
+                border: '1px solid var(--border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '100%',
+                color: 'var(--text-muted)',
+                fontSize: '14px'
+            }}>
+                请选择一支股票查看详情
             </div>
         );
     }
 
-    const isUp = periodData.change >= 0;
     const analysis = analyzeStock(stock);
-
-    const avgTargetPrice = targetPrices.reduce((a, b) => a + b.price, 0) / targetPrices.length;
-    const upside = ((avgTargetPrice - stock.price) / stock.price) * 100;
+    const isUp = stock.change >= 0;
 
     return (
-        <div className="detail-panel">
-            {/* 头部信息 */}
-            <div className="detail-header">
-                <div className="detail-stock-info">
-                    <div className="stock-main">
-                        <h2>{stock.name} ({stock.code})</h2>
-                        <p>所属行业：{stock.industry}</p>
+        <div className="detail-panel" style={{
+            background: 'var(--bg-card)',
+            backdropFilter: 'var(--glass)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow)',
+            border: '1px solid var(--border)',
+            display: 'flex',
+            flexDirection: 'column',
+            height: '100%',
+            overflowY: 'auto'
+        }}>
+            {/* Header */}
+            <div className="detail-header" style={{
+                padding: '16px',
+                borderBottom: '1px solid var(--border)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-start'
+            }}>
+                <div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                        <h2 style={{ fontSize: '20px', fontWeight: 600, color: 'var(--text-primary)' }}>{stock.name}</h2>
+                        <span style={{ fontSize: '14px', color: 'var(--text-secondary)', fontFamily: "'Courier New', monospace" }}>{stock.code}</span>
                     </div>
-                    <div className="price-main">
-                        <div className={`price-large ${isUp ? 'price-up' : 'price-down'}`}>
-                            {periodData.price.toFixed(2)}
-                        </div>
-                        <div className={`price-change-large ${isUp ? 'price-up' : 'price-down'}`}>
-                            {isUp ? '+' : ''}{periodData.change.toFixed(2)} ({periodData.changePercent.toFixed(2)}%)
-                            <span style={{ fontSize: '12px', color: '#94a3b8', marginLeft: '8px' }}>({range}日)</span>
-                        </div>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginTop: '4px' }}>
+                        <span style={{ fontSize: '24px', fontWeight: 700, color: isUp ? 'var(--color-up)' : 'var(--color-down)' }}>
+                            {stock.price.toFixed(2)}
+                        </span>
+                        <span style={{ fontSize: '14px', fontWeight: 500, color: isUp ? 'var(--color-up)' : 'var(--color-down)' }}>
+                            {isUp ? '+' : ''}{stock.changePercent.toFixed(2)}%
+                        </span>
+                    </div>
+                </div>
+                <button
+                    onClick={onClose}
+                    style={{
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--text-secondary)',
+                        fontSize: '20px',
+                        cursor: 'pointer',
+                        padding: '4px'
+                    }}
+                >
+                    ×
+                </button>
+            </div>
+
+            <div className="detail-content" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                {/* Key Metrics Grid */}
+                <div className="metrics-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+                    <MetricItem label="今开" value={stock.open.toFixed(2)} />
+                    <MetricItem label="昨收" value={stock.prevClose.toFixed(2)} />
+                    <MetricItem label="最高" value={stock.high.toFixed(2)} valueColor="var(--color-up)" />
+                    <MetricItem label="最低" value={stock.low.toFixed(2)} valueColor="var(--color-down)" />
+                    <MetricItem label="成交量" value={(stock.volume / 10000).toFixed(2) + '万'} />
+                    <MetricItem label="成交额" value={(stock.amount / 100000000).toFixed(2) + '亿'} />
+                </div>
+
+                {/* AI Analysis Section */}
+                <div className="analysis-section">
+                    <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span>🤖</span> 智能分析
+                    </h3>
+
+                    <div className="signals-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '16px' }}>
+                        <SignalCard label="短期趋势" sentiment={analysis.shortTerm.sentiment} probability={analysis.shortTerm.probability} />
+                        <SignalCard label="中期趋势" sentiment={analysis.mediumTerm.sentiment} probability={analysis.mediumTerm.probability} />
+                        <SignalCard label="长期趋势" sentiment={analysis.longTerm.sentiment} probability={analysis.longTerm.probability} />
+                    </div>
+
+                    <div className="analysis-reasons" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        <ReasonCard title="主要逻辑" content={analysis.shortTerm.reason} />
+                        <ReasonCard title="风险提示" content={analysis.mediumTerm.reason} type="warning" />
                     </div>
                 </div>
 
-                <div className="stock-metrics">
-                    <div className="metric-item">
-                        <div className="metric-label">换手率</div>
-                        <div className="metric-value">{stock.turnoverRate?.toFixed(2)}<span className="metric-unit">%</span></div>
-                    </div>
-                    <div className="metric-item">
-                        <div className="metric-label">量比</div>
-                        <div className="metric-value">{(Math.random() * 1.5 + 0.5).toFixed(2)}</div>
-                    </div>
-                    <div className="metric-item">
-                        <div className="metric-label">市盈率</div>
-                        <div className="metric-value">{stock.pe?.toFixed(1)}</div>
-                    </div>
-                    <div className="metric-item">
-                        <div className="metric-label">市净率</div>
-                        <div className="metric-value">{stock.pb?.toFixed(2)}</div>
+                {/* Chart Placeholder */}
+                <div className="chart-section">
+                    <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '12px' }}>走势图表</h3>
+                    <div className="chart-container" style={{
+                        height: '200px',
+                        background: 'var(--bg-tertiary)',
+                        borderRadius: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--text-muted)',
+                        fontSize: '13px',
+                        border: '1px dashed var(--border)'
+                    }}>
+                        Chart Component Placeholder
                     </div>
                 </div>
             </div>
+        </div>
+    );
+}
 
-            {/* 智能信号 */}
-            <div className="signal-section">
-                {analysis.patterns.length > 0 ? (
-                    analysis.patterns.map((p, i) => (
-                        <div key={i} className="signal-card" style={{ marginBottom: '8px', borderLeftColor: p.type === 'Bullish' ? '#4ade80' : p.type === 'Bearish' ? '#f87171' : '#fbbf24' }}>
-                            <div className="signal-icon" style={{
-                                color: p.type === 'Bullish' ? '#4ade80' : p.type === 'Bearish' ? '#f87171' : '#fbbf24',
-                                background: p.type === 'Bullish' ? 'rgba(74, 222, 128, 0.15)' : p.type === 'Bearish' ? 'rgba(248, 113, 113, 0.15)' : 'rgba(251, 191, 36, 0.15)'
-                            }}>
-                                {p.type === 'Bullish' ? '🚀' : p.type === 'Bearish' ? '⚠️' : '👀'}
-                            </div>
-                            <div className="signal-content">
-                                <h4 style={{ color: p.type === 'Bullish' ? '#4ade80' : p.type === 'Bearish' ? '#f87171' : '#fbbf24' }}>
-                                    {p.type === 'Bullish' ? '多头信号' : p.type === 'Bearish' ? '空头信号' : '观察信号'}：{p.name}
-                                </h4>
-                                <p>{p.description}</p>
-                            </div>
-                        </div>
-                    ))
-                ) : (
-                    <div className="signal-card" style={{ borderLeftColor: '#94a3b8' }}>
-                        <div className="signal-icon" style={{ color: '#94a3b8', background: 'rgba(148, 163, 184, 0.15)' }}>ℹ️</div>
-                        <div className="signal-content">
-                            <h4 style={{ color: '#94a3b8' }}>暂无明显技术形态信号</h4>
-                            <p>当前市场走势平稳，建议结合基本面分析。</p>
-                        </div>
-                    </div>
-                )}
+function MetricItem({ label, value, valueColor }: { label: string, value: string, valueColor?: string }) {
+    return (
+        <div className="metric-item" style={{
+            background: 'var(--bg-tertiary)',
+            padding: '10px',
+            borderRadius: '8px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+        }}>
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{label}</span>
+            <span style={{ fontSize: '13px', fontWeight: 500, color: valueColor || 'var(--text-primary)' }}>{value}</span>
+        </div>
+    );
+}
+
+function SignalCard({ label, sentiment, probability }: { label: string, sentiment: 'Bullish' | 'Bearish' | 'Neutral', probability: number }) {
+    let color = 'var(--color-neutral)';
+    let bg = 'rgba(251, 191, 36, 0.1)';
+    let text = '看平';
+    let icon = '➡️';
+
+    if (sentiment === 'Bullish') {
+        color = 'var(--color-up)';
+        // Fallback for hex with opacity if RGB vars not set, or use tertiary
+        bg = 'var(--bg-tertiary)';
+        text = '看涨';
+        icon = '↗️';
+    } else if (sentiment === 'Bearish') {
+        color = 'var(--color-down)';
+        bg = 'var(--bg-tertiary)';
+        text = '看跌';
+        icon = '↘️';
+    }
+
+    return (
+        <div className="signal-card" style={{
+            background: bg,
+            padding: '12px',
+            borderRadius: '8px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '4px',
+            border: `1px solid ${color}`
+        }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>{label}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <span style={{ fontSize: '14px' }}>{icon}</span>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: color }}>{text}</span>
             </div>
+            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>概率 {probability}%</span>
+        </div>
+    );
+}
 
-            {/* 走势图 */}
-            <div className="chart-section">
-                <div className="chart-header">
-                    <h3 className="chart-title">{stock.name} - 走势图</h3>
-                    <div className="time-selector">
-                        {[5, 10, 30, 60].map((d) => (
-                            <button
-                                key={d}
-                                className={`time-btn ${range === d ? 'active' : ''}`}
-                                onClick={() => setRange(d as any)}
-                            >
-                                {d}日
-                            </button>
-                        ))}
-                    </div>
-                </div>
-                <div className="chart-container" style={{ display: 'block' }}>
-                    {stock.history ? (
-                        <StockChart history={stock.history} name={stock.name} range={range} setRange={setRange} />
-                    ) : (
-                        <div className="chart-placeholder" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                            <p>加载图表数据中...</p>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            {/* 机构预测 */}
-            <div className="prediction-section">
-                <div className="prediction-header">
-                    <h3 className="chart-title">机构投资评级</h3>
-                    <div className="prediction-score">
-                        <span style={{ fontSize: '14px', color: '#94a3b8' }}>收益预测</span>
-                        <div className="score-circle">
-                            <span className="score-text">10</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="institution-list">
-                    {targetPrices.map((tp, i) => (
-                        <div key={i} className="institution-item">
-                            <div className="institution-name">{tp.broker}</div>
-                            <div className="institution-target">
-                                <div className="target-price">{tp.price.toFixed(2)}元</div>
-                                <div className="target-date">{tp.date}</div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="prediction-summary">
-                    <p>
-                        共有 <strong>{targetPrices.length}家</strong> 机构发布了预测，机构对该股的综合目标价为 <strong>{avgTargetPrice.toFixed(2)}元</strong>，
-                        {avgTargetPrice > stock.price ? '高于' : '低于'}当前价 <strong style={{ color: avgTargetPrice > stock.price ? '#4ade80' : '#f87171' }}>{Math.abs(upside).toFixed(2)}%</strong>
-                    </p>
-                </div>
-            </div>
+function ReasonCard({ title, content, type = 'info' }: { title: string, content: string, type?: 'info' | 'warning' }) {
+    return (
+        <div className="reason-card" style={{
+            background: 'var(--bg-tertiary)',
+            padding: '12px',
+            borderRadius: '8px',
+            borderLeft: `3px solid ${type === 'warning' ? '#fbbf24' : '#38bdf8'}`
+        }}>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px' }}>{title}</div>
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.5' }}>{content}</div>
         </div>
     );
 }

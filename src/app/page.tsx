@@ -180,7 +180,7 @@ export default function Home() {
           onTogglePin={togglePin}
         />
 
-        <DetailPanel stock={selectedStock} />
+        <DetailPanel stock={selectedStock} onClose={() => setSelectedCode(null)} />
       </div>
     </div>
   );

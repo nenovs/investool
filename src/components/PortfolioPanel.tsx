@@ -31,6 +31,7 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
             .map(([tag]) => tag);
     }, [configs]);
 
+
     // Get all unique tags for quick add
     const allTags = useMemo(() => {
         const tags = new Set<string>();
@@ -75,7 +76,7 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
 
     const handleAddTag = (e: React.MouseEvent, code: string) => {
         e.stopPropagation();
-        const tag = prompt(`请输入新标签 (现有标签: ${allTags.join(', ')})`);
+        const tag = prompt(`请输入新标签`);
         if (tag) onAddTag(code, tag);
     };
 
@@ -89,39 +90,97 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
     };
 
     return (
-        <div className="portfolio-panel">
+        <div className="portfolio-panel" style={{
+            background: 'var(--bg-card)',
+            backdropFilter: 'var(--glass)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow)',
+            border: '1px solid var(--border)',
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 0
+        }}>
             {/* Panel Header */}
-            <div className="panel-header">
-                <h3 className="panel-title">
+            <div className="panel-header" style={{
+                padding: '12px 16px',
+                background: 'var(--bg-card)',
+                borderBottom: '1px solid var(--border)',
+                flexShrink: 0
+            }}>
+                <h3 className="panel-title" style={{
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    color: 'var(--text-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    marginBottom: '8px'
+                }}>
                     <span>📊</span>
                     我的投资组合
                 </h3>
-                <div className="flex items-center gap-2">
+                <div className="panel-controls" style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: '8px'
+                }}>
+                    <div className="filter-tabs" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        {['All', '持有', '待观察', ...dynamicTags].map(tag => (
+                            <div
+                                key={tag}
+                                className={`filter - tab ${filterTag === tag ? 'active' : ''} `}
+                                onClick={() => setFilterTag(tag)}
+                                style={{
+                                    padding: '4px 10px',
+                                    borderRadius: '12px',
+                                    fontSize: '11px',
+                                    cursor: 'pointer',
+                                    transition: 'all 0.3s',
+                                    background: filterTag === tag ? 'linear-gradient(90deg, #38bdf8 0%, #22d3ee 100%)' : 'var(--bg-card)',
+                                    color: filterTag === tag ? '#0f172a' : 'var(--text-secondary)',
+                                    border: filterTag === tag ? '1px solid transparent' : '1px solid var(--border)'
+                                }}
+                            >
+                                {tag === 'All' ? '全部' : tag}
+                            </div>
+                        ))}
+                    </div>
                     <button
                         onClick={toggleSort}
-                        className="text-xs px-2 py-1 rounded bg-[var(--bg-tertiary)] hover:bg-[var(--bg-secondary)] transition-colors"
-                        style={{ color: sortOrder !== 'default' ? 'var(--color-accent)' : 'var(--text-secondary)' }}
+                        className="sort-btn"
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '4px 8px',
+                            border: '1px solid var(--border)',
+                            background: sortOrder !== 'default' ? 'linear-gradient(90deg, #38bdf8 0%, #22d3ee 100%)' : 'var(--bg-card)',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            fontSize: '11px',
+                            color: sortOrder !== 'default' ? '#0f172a' : 'var(--text-secondary)',
+                            transition: 'all 0.3s'
+                        }}
                     >
-                        {sortOrder === 'default' ? '排序' : sortOrder === 'desc' ? '跌幅 ↓' : '涨幅 ↑'}
+                        <span>{sortOrder === 'asc' ? '📈' : '📉'}</span>
+                        <span>{sortOrder === 'default' ? '排序' : sortOrder === 'desc' ? '跌幅' : '涨幅'}</span>
                     </button>
                 </div>
             </div>
 
-            {/* Filter Tabs */}
-            <div className="filter-tabs" style={{ flexWrap: 'wrap' }}>
-                {['All', '持有', '待观察', ...dynamicTags].map(tag => (
-                    <div
-                        key={tag}
-                        className={`filter-tab ${filterTag === tag ? 'active' : ''}`}
-                        onClick={() => setFilterTag(tag)}
-                    >
-                        {tag === 'All' ? '全部' : tag}
-                    </div>
-                ))}
-            </div>
+            {/* Tag Filter Section - Placeholder for now as we have tabs above, but keeping structure if needed */}
+            {/* 
+            <div className="tag-filter-section" style={{ padding: '8px 16px', background: 'var(--bg-card)', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+                <div className="tag-filter-title" style={{ fontSize: '11px', color: 'var(--text-secondary)', marginBottom: '6px' }}>标签筛选</div>
+                <div className="tag-filter-list" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    <div className="tag-filter-item" style={{ padding: '3px 8px', borderRadius: '10px', fontSize: '10px', background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', cursor: 'pointer', border: '1px solid transparent' }}>机器人+</div>
+                </div>
+            </div> 
+            */}
 
             {/* Stock List */}
-            <div className="stock-list">
+            <div className="stock-list" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: '4px' }}>
                 {filteredData.map(stock => {
                     const config = configs.find(c => c.code === stock.code);
                     const analysis = analyzeStock(stock);
@@ -131,61 +190,94 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
                     return (
                         <div
                             key={stock.code}
-                            className={`stock-item ${selectedCode === stock.code ? 'active' : ''}`}
+                            className={`stock - item group ${selectedCode === stock.code ? 'active' : ''} `}
                             onClick={() => onSelect(stock)}
                             style={{
-                                background: pinStatus === 'top' ? 'rgba(255, 255, 255, 0.05)' :
-                                    pinStatus === 'bottom' ? 'rgba(0, 0, 0, 0.2)' : undefined,
-                                borderLeft: pinStatus === 'top' ? '2px solid var(--color-accent)' : undefined
+                                padding: '8px 12px',
+                                borderBottom: '1px solid var(--border)',
+                                cursor: 'pointer',
+                                transition: 'all 0.3s',
+                                position: 'relative',
+                                borderRadius: '8px',
+                                margin: '2px',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '6px',
+                                background: selectedCode === stock.code ? 'var(--bg-active)' :
+                                    pinStatus === 'top' ? 'var(--bg-pinned-top)' :
+                                        pinStatus === 'bottom' ? 'var(--bg-pinned-bottom)' : 'transparent',
+                                borderLeft: selectedCode === stock.code ? '3px solid #38bdf8' : '3px solid transparent'
                             }}
                         >
-                            {/* Pin Controls (Hover to show?) - Let's make them visible but subtle */}
-                            <div className="absolute right-2 top-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity" style={{ zIndex: 10 }}>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); onTogglePin(stock.code, 'top'); }}
-                                    className={`p-1 rounded hover:bg-[var(--bg-tertiary)] ${pinStatus === 'top' ? 'text-[var(--color-accent)]' : 'text-[var(--text-muted)]'}`}
-                                    title="置顶"
-                                >
-                                    ↑
-                                </button>
-                                <button
-                                    onClick={(e) => { e.stopPropagation(); onTogglePin(stock.code, 'bottom'); }}
-                                    className={`p-1 rounded hover:bg-[var(--bg-tertiary)] ${pinStatus === 'bottom' ? 'text-[var(--color-accent)]' : 'text-[var(--text-muted)]'}`}
-                                    title="置底"
-                                >
-                                    ↓
-                                </button>
-                            </div>
-
                             {/* Header: Name/Code & Price */}
-                            <div className="stock-header group relative"> {/* Added group for hover effect */}
-                                <div className="stock-main-info">
-                                    <div className="stock-name">{stock.name}</div>
-                                    <div className="stock-code">{stock.code}</div>
+                            <div className="stock-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                <div className="stock-main-info" style={{ display: 'flex', alignItems: 'baseline', gap: '8px' }}>
+                                    <div className="stock-name" style={{ fontSize: '13px', fontWeight: 500, color: 'var(--text-primary)' }}>{stock.name}</div>
+                                    <div className="stock-code" style={{ fontSize: '11px', color: 'var(--text-secondary)', fontFamily: "'Courier New', monospace" }}>{stock.code}</div>
                                 </div>
-                                <div className="stock-price-compact">
-                                    <div className={`price-current-compact ${isUp ? 'price-up' : 'price-down'}`}>
+
+                                <div className="stock-pin-controls group-hover:opacity-100 transition-opacity" style={{ display: 'flex', gap: '4px', opacity: 0 }}>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onTogglePin(stock.code, 'top'); }}
+                                        className={`pin-btn ${pinStatus === 'top' ? 'active' : ''}`}
+                                        title="置顶"
+                                        style={{
+                                            width: '18px', height: '18px', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '10px',
+                                            color: pinStatus === 'top' ? '#38bdf8' : 'var(--text-secondary)',
+                                            borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        📌
+                                    </button>
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); onTogglePin(stock.code, 'bottom'); }}
+                                        className={`pin-btn ${pinStatus === 'bottom' ? 'active' : ''}`}
+                                        title="置底"
+                                        style={{
+                                            width: '18px', height: '18px', border: 'none', background: 'transparent', cursor: 'pointer', fontSize: '10px',
+                                            color: pinStatus === 'bottom' ? 'var(--text-primary)' : 'var(--text-secondary)',
+                                            borderRadius: '3px', display: 'flex', alignItems: 'center', justifyContent: 'center'
+                                        }}
+                                    >
+                                        📍
+                                    </button>
+                                </div>
+
+                                <div className="stock-price-compact" style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                    <div className="price-current-compact" style={{ fontSize: '15px', fontWeight: 600, color: isUp ? 'var(--color-up)' : 'var(--color-down)' }}>
                                         {stock.price.toFixed(2)}
                                     </div>
-                                    <div className={`price-change-compact ${isUp ? 'price-up' : 'price-down'}`}>
+                                    <div className="price-change-compact" style={{ fontSize: '11px', color: isUp ? 'var(--color-up)' : 'var(--color-down)' }}>
                                         {isUp ? '+' : ''}{stock.changePercent.toFixed(2)}%
                                     </div>
                                 </div>
                             </div>
 
                             {/* Tags */}
-                            <div className="stock-tags-compact">
+                            <div className="stock-tags-compact" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                                 {config?.tags.map(tag => (
                                     <span
                                         key={tag}
-                                        className={`tag-compact ${tag === '待观察' ? 'tag-warning' : ''}`}
+                                        className="tag-compact"
                                         onClick={(e) => { e.stopPropagation(); setFilterTag(tag); }}
-                                        style={{ cursor: 'pointer' }}
+                                        style={{
+                                            padding: '2px 6px',
+                                            borderRadius: '10px',
+                                            fontSize: '10px',
+                                            fontWeight: 500,
+                                            background: tag === '待观察' ? 'rgba(251, 191, 36, 0.15)' : 'rgba(56, 189, 248, 0.15)',
+                                            color: tag === '待观察' ? '#fbbf24' : '#38bdf8',
+                                            cursor: 'pointer',
+                                            border: '1px solid transparent',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px'
+                                        }}
                                     >
                                         {tag}
                                         <span
                                             onClick={(e) => handleRemoveTag(e, stock.code, tag)}
-                                            style={{ marginLeft: '4px', opacity: 0.6 }}
+                                            style={{ opacity: 0.6, fontSize: '10px' }}
                                         >
                                             ×
                                         </span>
@@ -194,14 +286,23 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
                                 <span
                                     className="tag-compact"
                                     onClick={(e) => handleAddTag(e, stock.code)}
-                                    style={{ cursor: 'pointer', opacity: 0.7 }}
+                                    style={{
+                                        padding: '2px 6px',
+                                        borderRadius: '10px',
+                                        fontSize: '10px',
+                                        fontWeight: 500,
+                                        background: 'rgba(148, 163, 184, 0.1)',
+                                        color: 'var(--text-secondary)',
+                                        cursor: 'pointer',
+                                        border: '1px solid transparent'
+                                    }}
                                 >
                                     +
                                 </span>
                             </div>
 
                             {/* Analysis Bars */}
-                            <div className="stock-analysis-compact">
+                            <div className="stock-analysis-compact" style={{ display: 'flex', gap: '16px' }}>
                                 <CompactAnalysisBar label="短期" sentiment={analysis.shortTerm.sentiment} probability={analysis.shortTerm.probability} />
                                 <CompactAnalysisBar label="中期" sentiment={analysis.mediumTerm.sentiment} probability={analysis.mediumTerm.probability} />
                                 <CompactAnalysisBar label="长期" sentiment={analysis.longTerm.sentiment} probability={analysis.longTerm.probability} />
@@ -215,7 +316,7 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
 }
 
 function CompactAnalysisBar({ label, sentiment, probability }: { label: string, sentiment: 'Bullish' | 'Bearish' | 'Neutral', probability: number }) {
-    let color = '#fbbf24'; // Neutral (Amber)
+    let color = 'var(--color-neutral)'; // Neutral (Amber)
     let text = '看平';
 
     if (sentiment === 'Bullish') {
@@ -227,15 +328,16 @@ function CompactAnalysisBar({ label, sentiment, probability }: { label: string, 
     }
 
     return (
-        <div className="analysis-item-compact">
-            <div className="analysis-label-compact">{label}</div>
-            <div className="analysis-value-compact" style={{ color }}>{text} {probability}%</div>
-            <div className="probability-bar-compact">
+        <div className="analysis-item-compact" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <div className="analysis-label-compact" style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>{label}</div>
+            <div className="analysis-value-compact" style={{ fontSize: '11px', fontWeight: 500, color }}>{text} {probability}%</div>
+            <div className="probability-bar-compact" style={{ height: '2px', width: '40px', background: 'rgba(148, 163, 184, 0.2)', borderRadius: '1px', overflow: 'hidden' }}>
                 <div
                     className="probability-fill-compact"
-                    style={{ width: `${probability}%`, background: color }}
+                    style={{ width: `${probability}% `, background: color, height: '100%', transition: 'width 0.5s ease' }}
                 ></div>
             </div>
         </div>
     );
 }
+
