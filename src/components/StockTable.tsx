@@ -40,6 +40,7 @@ export default function StockTable({ data, configs, onUpdateConfig, onRemove, on
                     <tr className="text-[var(--text-secondary)] border-b border-[var(--border-color)]">
                         <th className="p-2">代码</th>
                         <th className="p-2">名称</th>
+                        <th className="p-2">行业/概念</th>
                         <th className="p-2 cursor-pointer hover:text-[var(--text-primary)]" onClick={() => handleSort('price')}>现价</th>
                         <th className="p-2 cursor-pointer hover:text-[var(--text-primary)]" onClick={() => handleSort('changePercent')}>涨跌幅</th>
                         <th className="p-2">标签</th>
@@ -61,6 +62,14 @@ export default function StockTable({ data, configs, onUpdateConfig, onRemove, on
                             >
                                 <td className="p-2 font-mono text-xs">{stock.code}</td>
                                 <td className="p-2 font-medium">{stock.name}</td>
+                                <td className="p-2 text-xs text-[var(--text-secondary)]">
+                                    <div className="flex flex-col gap-0.5">
+                                        {stock.industry && <span className="text-[var(--text-primary)]">{stock.industry}</span>}
+                                        {stock.hot_concepts?.map(c => (
+                                            <span key={c} className="text-[10px] text-[var(--color-accent)]">{c}</span>
+                                        ))}
+                                    </div>
+                                </td>
                                 <td className={`p-2 font-bold ${colorClass}`}>{formatNumber(stock.price)}</td>
                                 <td className={`p-2 font-bold ${colorClass}`}>
                                     {stock.change > 0 ? '+' : ''}{formatNumber(stock.changePercent)}%
@@ -69,6 +78,11 @@ export default function StockTable({ data, configs, onUpdateConfig, onRemove, on
                                     <div className="flex flex-wrap gap-1">
                                         {config?.tags.map(tag => (
                                             <span key={tag} className="px-1 py-0.5 text-[10px] rounded bg-[var(--bg-primary)] border border-[var(--border-color)]">
+                                                {tag}
+                                            </span>
+                                        ))}
+                                        {stock.tags?.map(tag => ( // Show tags from DB as well
+                                            <span key={tag} className="px-1 py-0.5 text-[10px] rounded bg-[var(--bg-primary)] border border-[var(--border-color)] opacity-75">
                                                 {tag}
                                             </span>
                                         ))}

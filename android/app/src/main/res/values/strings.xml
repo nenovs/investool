@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Investool</string>
+    <string name="title_activity_main">Investool</string>
+    <string name="package_name">io.investool.app</string>
+    <string name="custom_url_scheme">io.investool.app</string>
+</resources>

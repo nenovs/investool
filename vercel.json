@@ -1,0 +1,8 @@
+{
+    "crons": [
+        {
+            "path": "/api/cron/update_history",
+            "schedule": "35 7 * * *"
+        }
+    ]
+}

@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
 
 interface Props {
-    activeTab: 'portfolio' | 'market';
-    onTabChange: (tab: 'portfolio' | 'market') => void;
+    activeTab: 'portfolio' | 'market' | 'candidate' | 'long2026' | 'shortMid';
+    onTabChange: (tab: 'portfolio' | 'market' | 'candidate' | 'long2026' | 'shortMid') => void;
 }
 
 export default function Navbar({ activeTab, onTabChange }: Props) {
@@ -72,37 +72,31 @@ export default function Navbar({ activeTab, onTabChange }: Props) {
                     </div>
                 </div>
 
-                <div className="nav-tabs" style={{ display: 'flex', gap: '24px' }}>
-                    <div className="nav-tab" style={{ padding: '8px 0', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '14px' }}>仪表盘</div>
-                    <div
-                        className={`nav-tab ${activeTab === 'market' ? 'active' : ''}`}
-                        onClick={() => onTabChange('market')}
-                        style={{
-                            padding: '8px 0',
-                            cursor: 'pointer',
-                            color: activeTab === 'market' ? '#38bdf8' : 'var(--text-secondary)',
-                            borderBottom: activeTab === 'market' ? '2px solid #38bdf8' : '2px solid transparent',
-                            fontSize: '14px',
-                            fontWeight: activeTab === 'market' ? 500 : 400
-                        }}
-                    >
-                        行业板块
-                    </div>
-                    <div className="nav-tab" style={{ padding: '8px 0', cursor: 'pointer', color: 'var(--text-secondary)', fontSize: '14px' }}>智能分析</div>
-                    <div
-                        className={`nav-tab ${activeTab === 'portfolio' ? 'active' : ''}`}
-                        onClick={() => onTabChange('portfolio')}
-                        style={{
-                            padding: '8px 0',
-                            cursor: 'pointer',
-                            color: activeTab === 'portfolio' ? '#38bdf8' : 'var(--text-secondary)',
-                            borderBottom: activeTab === 'portfolio' ? '2px solid #38bdf8' : '2px solid transparent',
-                            fontSize: '14px',
-                            fontWeight: activeTab === 'portfolio' ? 500 : 400
-                        }}
-                    >
-                        我的自选
-                    </div>
+                <div className="nav-tabs" style={{ display: 'flex', gap: '8px' }}>
+                    {[
+                        { id: 'market', label: '行业板块' },
+                        { id: 'portfolio', label: '我的自选' },
+                        { id: 'long2026', label: '2026长' },
+                        { id: 'shortMid', label: '短中仓' },
+                        { id: 'candidate', label: '候选股池' }
+                    ].map(tab => (
+                        <div
+                            key={tab.id}
+                            className={`nav-tab ${activeTab === tab.id ? 'active' : ''}`}
+                            onClick={() => onTabChange(tab.id as any)}
+                            style={{
+                                padding: '8px 12px',
+                                cursor: 'pointer',
+                                color: activeTab === tab.id ? '#38bdf8' : 'var(--text-secondary)',
+                                borderBottom: activeTab === tab.id ? '2px solid #38bdf8' : '2px solid transparent',
+                                fontSize: '14px',
+                                fontWeight: activeTab === tab.id ? 500 : 400,
+                                whiteSpace: 'nowrap'
+                            }}
+                        >
+                            {tab.label}
+                        </div>
+                    ))}
                 </div>
             </nav>
         </header>

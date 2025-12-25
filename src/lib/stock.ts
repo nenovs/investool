@@ -27,6 +27,55 @@ export interface StockData {
     date: string;
     time: string;
     history?: StockHistory[];
+    tags?: string[];
+    hot_concepts?: string[];
+    // industry is already defined in line 25, but we might want to ensure it's used correctly
+}
+
+export async function searchStocks(query: string): Promise<Array<{ code: string, name: string }>> {
+    if (!query) return [];
+    try {
+        const res = await fetch(`/api/stock?type=search&key=${encodeURIComponent(query)}`);
+        if (res.ok) {
+            const text = await res.text();
+            // Sina suggest returns: var suggestdata="data";
+            const match = text.match(/=\"([^\"]*)\"/);
+            if (!match || !match[1]) return [];
+
+            const rawData = match[1];
+            return rawData.split(';')
+                .filter(item => item.trim().length > 0)
+                .map(item => {
+                    const parts = item.split(',');
+                    // Format: type,code,name,pinyin,...
+                    // e.g. 11,600519,贵州茅台,gzmt,...
+                    if (parts.length < 4) return null;
+
+                    let code = parts[1];
+                    const name = parts[2];
+
+                    // Infer prefix if missing and looks like 6-digit code
+                    if (/^\d{6}$/.test(code)) {
+                        if (['5', '6', '9'].includes(code[0])) {
+                            code = 'sh' + code;
+                        } else if (['0', '1', '3'].includes(code[0])) {
+                            code = 'sz' + code;
+                        } else if (['4', '8'].includes(code[0])) {
+                            code = 'bj' + code;
+                        }
+                    }
+
+                    // For some cases, the full code might be in a different column or the search result is just different.
+                    // But for A-share/ETF main cases, the above works.
+
+                    return { code, name };
+                })
+                .filter((item): item is { code: string, name: string } => item !== null && /^[a-z]{2}\d{6}$/.test(item.code));
+        }
+    } catch (e) {
+        console.error('Search failed', e);
+    }
+    return [];
 }
 
 export async function fetchStockHistory(code: string): Promise<StockHistory[]> {
