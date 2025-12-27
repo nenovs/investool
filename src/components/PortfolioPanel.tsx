@@ -5,6 +5,7 @@ import { UserStockConfig } from '@/hooks/usePortfolio';
 import TagManagerDialog from './TagManagerDialog';
 
 interface Props {
+    title: string; // Added title prop
     data: StockData[];
     configs: UserStockConfig[];
     onSelect: (stock: StockData) => void;
@@ -18,7 +19,7 @@ interface Props {
     onRemoveStock: (code: string) => void;
 }
 
-export default function PortfolioPanel({ data, configs, onSelect, selectedCode, filterTags, onFilterChange, onAddTag, onRemoveTag, onRemoveTagGlobally, onTogglePin, onRemoveStock }: Props) {
+export default function PortfolioPanel({ title, data, configs, onSelect, selectedCode, filterTags, onFilterChange, onAddTag, onRemoveTag, onRemoveTagGlobally, onTogglePin, onRemoveStock }: Props) {
     const [sortOrder, setSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
     const [activeTagDialogStock, setActiveTagDialogStock] = useState<string | null>(null);
     const [timeMode, setTimeMode] = useState<'realtime' | 't-1'>('realtime');
@@ -40,7 +41,7 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
             });
         });
         return Object.entries(tagCounts)
-            .filter(([tag, count]) => count >= 2 && !['All', '持有', '待观察'].includes(tag))
+            .filter(([tag, count]) => count >= 1 && !['All', '持有', '待观察'].includes(tag))
             .map(([tag]) => tag);
     }, [configs]);
 
@@ -237,7 +238,7 @@ export default function PortfolioPanel({ data, configs, onSelect, selectedCode, 
                             margin: 0
                         }}>
                             <span>📊</span>
-                            我的投资组合
+                            {title}
                         </h3>
 
                         {/* Time Mode Toggle */}

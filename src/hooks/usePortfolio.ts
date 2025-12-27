@@ -129,7 +129,23 @@ export function usePortfolio() {
                 const { error } = await supabase.from(table).delete().eq('stock_code', payload.code);
                 if (error) throw error;
             } else if (action === 'update') {
-                // ... handle other updates
+                const dbPayload: any = {};
+                // Map frontend fields to DB columns
+                if (payload.updates.tags) dbPayload.tags = payload.updates.tags;
+                if (payload.updates.notes !== undefined) dbPayload.notes = payload.updates.notes;
+                if (payload.updates.nameOverride) dbPayload.stock_name = payload.updates.nameOverride;
+                if (payload.updates.hot_concepts) dbPayload.hot_concepts = payload.updates.hot_concepts;
+                if (payload.updates.industry) dbPayload.industry = payload.updates.industry;
+
+                if (payload.updates.pinStatus !== undefined) {
+                    dbPayload.is_pinned_top = payload.updates.pinStatus === 'top';
+                    dbPayload.is_pinned_bottom = payload.updates.pinStatus === 'bottom';
+                }
+
+                if (Object.keys(dbPayload).length > 0) {
+                    const { error } = await supabase.from(table).update(dbPayload).eq('stock_code', payload.code);
+                    if (error) throw error;
+                }
             } else if (action === 'pin') {
                 const item = newList.find(p => p.code === payload.code);
                 if (item) {

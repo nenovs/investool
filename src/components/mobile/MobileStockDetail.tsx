@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { StockData, formatNumber, formatVolume } from '@/lib/stock';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, BarChart, Bar } from 'recharts';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, BarChart, Bar } from 'recharts';
 
 interface MobileStockDetailProps {
     stock: StockData;
@@ -10,6 +10,41 @@ interface MobileStockDetailProps {
 }
 
 export default function MobileStockDetail({ stock, onClose }: MobileStockDetailProps) {
+    const [chartTime, setChartTime] = useState(Date.now());
+    const [analysis, setAnalysis] = useState<string | null>(null);
+    const [analyzing, setAnalyzing] = useState(false);
+
+    useEffect(() => {
+        setAnalysis(null); // Reset analysis on stock change
+    }, [stock.code]);
+
+    const handleAnalyze = async () => {
+        setAnalyzing(true);
+        try {
+            const res = await fetch('/api/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    stock: stock.name,
+                    data: {
+                        price: stock.price,
+                        change: stock.changePercent,
+                        pe: stock.pe,
+                        marketCap: stock.marketCap
+                    }
+                })
+            });
+            const data = await res.json();
+            if (data.analysis) {
+                setAnalysis(data.analysis);
+            } else {
+                setAnalysis('Analysis failed. Please try again.');
+            }
+        } catch (e) {
+            setAnalysis('Network error.');
+        }
+        setAnalyzing(false);
+    };
     const [chartRange, setChartRange] = useState<'5' | '10' | '30' | '60'>('60');
 
     const historyData = useMemo(() => {
@@ -106,8 +141,8 @@ export default function MobileStockDetail({ stock, onClose }: MobileStockDetailP
                                     style={{
                                         padding: '4px 12px',
                                         borderRadius: '12px',
-                                        background: chartRange === d ? 'var(--primary)' : 'var(--bg-hover)',
-                                        color: chartRange === d ? '#fff' : 'var(--text-secondary)',
+                                        background: chartRange === d ? '#38bdf8' : 'var(--bg-hover)', // Explicit Blue
+                                        color: chartRange === d ? '#ffffff' : 'var(--text-secondary)',
                                         border: 'none',
                                         fontSize: '12px'
                                     }}
@@ -118,31 +153,45 @@ export default function MobileStockDetail({ stock, onClose }: MobileStockDetailP
                         </div>
                     </div>
 
+                    {/* AI Analysis Section */}
+                    <div className="bg-gray-800 rounded-xl p-4 mb-4">
+                        <div className="flex justify-between items-center mb-2">
+                            <h3 className="text-gray-300 font-medium">Zeabur AI Analysis</h3>
+                            <button
+                                onClick={handleAnalyze}
+                                disabled={analyzing}
+                                className="px-3 py-1 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full text-xs font-bold"
+                            >
+                                {analyzing ? 'Thinking...' : 'Analyze'}
+                            </button>
+                        </div>
+                        {analysis && (
+                            <div className="text-gray-300 text-sm leading-relaxed whitespace-pre-wrap animate-fade-in bg-gray-900/50 p-3 rounded">
+                                {analysis}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Chart Area */}
                     <div style={{ height: '200px', width: '100%' }}>
                         {historyData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart data={historyData}>
-                                    <defs>
-                                        <linearGradient id="colorPriceMobile" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.4} />
-                                            <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                                        </linearGradient>
-                                    </defs>
+                                <LineChart data={historyData}>
+                                    <YAxis domain={['auto', 'auto']} hide />
                                     <Tooltip
                                         contentStyle={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '12px' }}
                                         itemStyle={{ color: 'var(--text-primary)' }}
                                         labelStyle={{ color: 'var(--text-secondary)' }}
                                     />
-                                    <Area
+                                    <Line
                                         type="monotone"
                                         dataKey="price"
-                                        stroke="var(--primary)"
-                                        fillOpacity={1}
-                                        fill="url(#colorPriceMobile)"
+                                        stroke="#38bdf8"
                                         strokeWidth={3}
+                                        dot={false}
                                         isAnimationActive={false}
                                     />
-                                </AreaChart>
+                                </LineChart>
                             </ResponsiveContainer>
                         ) : (
                             <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-secondary)' }}>

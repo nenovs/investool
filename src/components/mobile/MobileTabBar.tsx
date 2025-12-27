@@ -46,7 +46,9 @@ export default function MobileTabBar({ activeTab, onTabChange }: MobileTabBarPro
                         fontSize: '12px',
                         fontWeight: activeTab === tab.id ? 600 : 400,
                         cursor: 'pointer',
-                        transition: 'all 0.2s'
+                        transition: 'all 0.2s',
+                        textShadow: activeTab === tab.id ? '0 0 15px currentColor' : 'none',
+                        transform: activeTab === tab.id ? 'translateY(-2px)' : 'none'
                     }}
                 >
                     <span style={{ fontSize: '20px' }}>{tab.icon}</span>

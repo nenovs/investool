@@ -217,17 +217,56 @@ export default function Home() {
     return () => clearInterval(interval);
   }, [portfolio, sectors, candidates, long2026, shortMid, isLoaded]);
 
-  const handleSearch = async (code: string) => {
+  const handleSearch = async (inputCode: string) => {
+    if (!inputCode) return;
     setLoading(true);
-    const data = await fetchStockData(code);
+
+    let code = inputCode.trim();
+    let name = undefined;
+
+    try {
+      const { searchStocks } = await import('@/lib/stock');
+
+      // If 6 digits, assume code and try to conform it
+      if (/^\d{6}$/.test(code)) {
+        // Try guessing prefix
+        const tryCodes = ['sz' + code, 'sh' + code, 'bj' + code];
+        for (const c of tryCodes) {
+          const data = await fetchStockData(c);
+          if (data && data.name) {
+            code = c;
+            name = data.name;
+            break;
+          }
+        }
+      } else if (/^[a-z]{2}\d{6}$/.test(code)) {
+        // Full code provided
+        const data = await fetchStockData(code);
+        if (data) name = data.name;
+      } else {
+        // Likely a name search
+        const results = await searchStocks(code);
+        if (results.length > 0) {
+          code = results[0].code;
+          name = results[0].name;
+        } else {
+          // Try strict fetch as fallback if search failed but might be a valid code not indexed
+          const data = await fetchStockData(code);
+          if (data) name = data.name;
+        }
+      }
+    } catch (e) {
+      console.error('Name resolution failed', e);
+    }
+
     setLoading(false);
 
-    if (data) {
-      if (viewMode === 'portfolio') addStock(code, data.name);
-      else if (viewMode === 'market') addSector(code, data.name);
-      else if (viewMode === 'long2026') addLong2026(code, data.name);
-      else if (viewMode === 'shortMid') addShortMid(code, data.name);
-      else addCandidate(code, data.name);
+    if (name) {
+      if (viewMode === 'portfolio') addStock(code, name);
+      else if (viewMode === 'market') addSector(code, name);
+      else if (viewMode === 'long2026') addLong2026(code, name);
+      else if (viewMode === 'shortMid') addShortMid(code, name);
+      else addCandidate(code, name);
     } else {
       alert('未找到股票或代码无效 (例如: sh600519)');
     }
@@ -272,6 +311,7 @@ export default function Home() {
         <div style={{ flex: '4 4 0%', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
           {viewMode === 'portfolio' ? (
             <PortfolioPanel
+              title="我的投资组合"
               data={stockData}
               configs={portfolio}
               onSelect={(stock) => setSelectedCode(stock.code)}
@@ -286,6 +326,7 @@ export default function Home() {
             />
           ) : viewMode === 'market' ? (
             <PortfolioPanel
+              title="行业板块"
               data={sectorData}
               configs={sectors}
               onSelect={(stock) => setSelectedCode(stock.code)}
@@ -300,6 +341,7 @@ export default function Home() {
             />
           ) : viewMode === 'long2026' ? (
             <PortfolioPanel
+              title="2026长线"
               data={long2026Data}
               configs={long2026}
               onSelect={(stock) => setSelectedCode(stock.code)}
@@ -313,6 +355,7 @@ export default function Home() {
             />
           ) : viewMode === 'shortMid' ? (
             <PortfolioPanel
+              title="短中线"
               data={shortMidData}
               configs={shortMid}
               onSelect={(stock) => setSelectedCode(stock.code)}
@@ -326,6 +369,7 @@ export default function Home() {
             />
           ) : (
             <PortfolioPanel
+              title="候选股池"
               data={candidateData}
               configs={candidates}
               onSelect={(stock) => setSelectedCode(stock.code)}

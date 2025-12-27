@@ -97,8 +97,8 @@ export default function MobileFilterBar({ tags, selectedTags, onConfirm, isExpan
                     onClick={() => onConfirm(tempTags)}
                     style={{
                         padding: '4px 16px',
-                        background: 'var(--primary)',
-                        color: '#fff',
+                        background: '#38bdf8', // Explicit Bright Blue
+                        color: '#ffffff',
                         border: 'none',
                         borderRadius: '12px',
                         fontSize: '12px',

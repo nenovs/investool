@@ -11,6 +11,7 @@ interface MobileStockListProps {
     onPinTop: (code: string) => void;
     onPinBottom: (code: string) => void;
     onDelete: (code: string) => void;
+    onRemoveTag: (code: string, tag: string) => void;
     onEditTags: (code: string) => void; // Used for "Manage" or "+"
 }
 
@@ -21,6 +22,7 @@ export default function MobileStockList({
     onPinTop,
     onPinBottom,
     onDelete,
+    onRemoveTag,
     onEditTags
 }: MobileStockListProps) {
 
@@ -45,6 +47,7 @@ export default function MobileStockList({
                         onPinTop={() => onPinTop(stock.code)}
                         onPinBottom={() => onPinBottom(stock.code)}
                         onDelete={() => onDelete(stock.code)}
+                        onRemoveTag={(tag: string) => onRemoveTag(stock.code, tag)}
                         onAddTag={() => onEditTags(stock.code)}
                     />
                 );
@@ -53,7 +56,7 @@ export default function MobileStockList({
     );
 }
 
-function StockCard({ stock, config, onSelect, onPinTop, onPinBottom, onDelete, onAddTag }: any) {
+function StockCard({ stock, config, onSelect, onPinTop, onPinBottom, onDelete, onRemoveTag, onAddTag }: any) {
     const isUp = stock.change >= 0;
     const color = isUp ? 'var(--color-up)' : 'var(--color-down)';
 
@@ -116,15 +119,25 @@ function StockCard({ stock, config, onSelect, onPinTop, onPinBottom, onDelete, o
                 {/* Tag Area (Wrap) */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', flex: 1 }}>
                     {config?.tags && config.tags.map((tag: string) => (
-                        <span key={tag} style={{
+                        <div key={tag} style={{
                             fontSize: '10px',
-                            padding: '2px 6px',
+                            padding: '2px 4px 2px 6px',
                             borderRadius: '4px',
                             background: 'var(--bg-hover)',
-                            color: 'var(--text-secondary)'
+                            color: 'var(--text-secondary)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px'
                         }}>
-                            {tag}
-                        </span>
+                            <span>{tag}</span>
+                            <div style={{ width: '1px', height: '10px', background: 'var(--text-secondary)', opacity: 0.3 }}></div>
+                            <span
+                                onClick={(e) => { e.stopPropagation(); onRemoveTag(tag); }}
+                                style={{ cursor: 'pointer', color: 'var(--text-secondary)', fontWeight: 'bold' }}
+                            >
+                                ✕
+                            </span>
+                        </div>
                     ))}
                     {/* Add Tag Button */}
                     <button

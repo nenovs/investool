@@ -7,9 +7,8 @@ export async function GET(request: Request) {
     const codes = searchParams.get('codes');
     const type = searchParams.get('type') || 'quote';
 
-    if (!code && !codes) {
-        return NextResponse.json({ error: 'Stock code or codes is required' }, { status: 400 });
-    }
+    // Validation removed from top-level to handle different types
+    // if (!code && !codes) ...
 
     try {
         if (type === 'history') {
@@ -59,31 +58,79 @@ export async function GET(request: Request) {
             return NextResponse.json(data);
         } else if (type === 'search') {
             const key = searchParams.get('key');
-            if (!key) return NextResponse.json({ error: 'Key required for search' }, { status: 400 });
-
-            console.log('Searching for:', key);
-            // https://suggest3.sinajs.cn/suggest/type=&key=mao&name=suggestdata_1734947743916
-            // We can rely on default suggestdata var name
-            const targetUrl = `http://suggest3.sinajs.cn/suggest/type=&key=${encodeURIComponent(key)}`;
+            if (!key) {
+                return NextResponse.json({ error: 'Key required for search' }, { status: 400 });
+            }
+            console.log('Searching via Tencent:', key);
+            const targetUrl = `https://smartbox.gtimg.cn/s3/?t=all&q=${encodeURIComponent(key)}`;
 
             const response = await fetch(targetUrl, {
-                headers: { Referer: 'https://finance.sina.com.cn/' },
                 cache: 'no-store',
             });
 
-            if (!response.ok) throw new Error('Failed to fetch search results');
+            if (!response.ok) {
+                return NextResponse.json({ error: 'Search upstream failed' }, { status: 502 });
+            }
 
-            const buffer = await response.arrayBuffer();
-            const decoder = new TextDecoder('gbk');
-            const text = decoder.decode(buffer);
+            const text = await response.text();
+            // Format: v_hint="sh~600105~永鼎股份~ydgf~GP-A~1^..."
+            const match = text.match(/v_hint="([^"]*)"/);
 
-            // Access-Control-Allow-Origin handled by Next.js if same origin, but we return new response
-            return new NextResponse(text, {
+            if (!match || !match[1] || match[1] === 'N') {
+                return NextResponse.json([]);
+            }
+
+            const rawData = match[1];
+            // Decode unicode escape sequences if present (Tencent sometimes returns \uXXXX)
+            // But simple way is JSON.parse logic or just rely on JS string handling if it's not double escaped.
+            // Usually fetch.text() decodes UTF-8. \u escapes are literal characters in JS source.
+            // We can reconstruct a JSON string to parse it safely.
+            const safeStr = `"${rawData}"`;
+            let decodedStr = rawData;
+            try {
+                decodedStr = JSON.parse(safeStr);
+            } catch (e) {
+                // ignore
+            }
+
+            const results = decodedStr.split('^').map(item => {
+                const parts = item.split('~');
+                // sh~600105~永鼎股份~ydgf~GP-A~1
+                if (parts.length < 3) return null;
+
+                const market = parts[0];
+                const codeRaw = parts[1];
+                const name = parts[2];
+                const type = parts[4];
+
+                let code = `${market}${codeRaw}`;
+
+                // US Fix: Tencent returns 'us~aapl.oq', Sina expects 'gb_aapl'? 
+                // Currently app uses sina for quotes. 
+                // Sina US: gb_aapl (lowercase). 
+                // Tencent market 'us'. 
+                if (market === 'us') {
+                    // Try to match Sina format
+                    const symbol = codeRaw.split('.')[0];
+                    code = `gb_${symbol.toLowerCase()}`;
+                }
+
+                // Filter types: GP-A, GP-B, GP (HK), US (GP-US?), ETF (GP-?-ETF?)
+                // Tencent types are a bit messy: 'GP-A', 'GP-B', 'GP' (HK/US often just GP or specific)
+                // Let's accept everything for now but prioritize known ones in frontend if needed.
+
+                return { code, name, type, market };
+            }).filter(item => item !== null);
+
+            return NextResponse.json(results, {
                 headers: { 'Content-Type': 'application/javascript' }
             });
 
         } else {
             // Fetch Real-time Quote (Single or Batch)
+            if (!code && !codes) {
+                return NextResponse.json({ error: 'Stock code or codes is required for quote' }, { status: 400 });
+            }
             const targetCodes = codes || code;
             const targetUrl = `http://hq.sinajs.cn/list=${targetCodes}`;
             const response = await fetch(targetUrl, {

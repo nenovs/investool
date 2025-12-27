@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "InvesTool - A-Share Assistant",
-  description: "Smart investment assistant for Chinese A-Shares",
+  title: 'Investool',
+  description: 'Pro Stock Analysis Tool',
+  manifest: '/manifest.json',
+  icons: {
+    icon: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export default function RootLayout({

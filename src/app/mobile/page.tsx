@@ -43,13 +43,53 @@ export default function MobilePage() {
 
     // Handlers
     const handleAddStock = async () => {
-        if (!searchQuery.trim()) return;
-        if (activeTab === 'portfolio') await addStock(searchQuery.trim());
-        else if (activeTab === 'candidate') await addCandidate(searchQuery.trim());
-        else if (activeTab === 'long2026') await addLong2026(searchQuery.trim());
-        else if (activeTab === 'shortMid') await addShortMid(searchQuery.trim());
-        // Market usually manual setup or separate
-        else await addSector(searchQuery.trim());
+        const input = searchQuery.trim();
+        if (!input) return;
+
+        let code = input;
+        let name = undefined;
+
+        // Try to resolve code/name via search logic if input looks like code or name
+        // Simple heuristic: If it's a code, fetch details to get name. 
+        // If it's a name, search to get code.
+        try {
+            const { searchStocks, fetchStockData } = await import('@/lib/stock');
+
+            // If 6 digits, assume code and try to conform it
+            if (/^\d{6}$/.test(input)) {
+                // Try guessing prefix
+                const tryCodes = ['sz' + input, 'sh' + input, 'bj' + input];
+                for (const c of tryCodes) {
+                    const data = await fetchStockData(c);
+                    if (data && data.name) {
+                        code = c;
+                        name = data.name;
+                        break;
+                    }
+                }
+            } else if (/^[a-z]{2}\d{6}$/.test(input)) {
+                // Full code provided
+                const data = await fetchStockData(input);
+                if (data) name = data.name;
+            } else {
+                // Likely a name search
+                const results = await searchStocks(input);
+                if (results.length > 0) {
+                    code = results[0].code;
+                    name = results[0].name;
+                }
+            }
+        } catch (e) {
+            console.error('Name resolution failed', e);
+        }
+
+        const finalName = name || code; // Fallback to code if name not found
+
+        if (activeTab === 'portfolio') await addStock(code, finalName);
+        else if (activeTab === 'candidate') await addCandidate(code, finalName);
+        else if (activeTab === 'long2026') await addLong2026(code, finalName);
+        else if (activeTab === 'shortMid') await addShortMid(code, finalName);
+        else await addSector(code, finalName);
 
         setSearchQuery('');
     };
@@ -204,6 +244,13 @@ export default function MobilePage() {
         else updateCandidate(code, { tags: newTags });
     };
 
+    const handleRemoveTag = (code: string, tagToRemove: string) => {
+        const config = currentConfigs.find(c => c.code === code);
+        if (!config || !config.tags) return;
+        const newTags = config.tags.filter(t => t !== tagToRemove);
+        handleUpdateTags(code, newTags);
+    };
+
     const activeEditingConfig = editingStockCode ? currentConfigs.find(c => c.code === editingStockCode) : null;
     const activeEditingName = currentData.find(s => s.code === editingStockCode)?.name || editingStockCode;
 
@@ -212,7 +259,6 @@ export default function MobilePage() {
         setSelectedTags([]);
     }, [activeTab]);
 
-    return (
     // If a stock is selected, show Detail View AS A NEW PAGE (full screen, no tabs/list underneath)
     if (selectedStock) {
         return (
@@ -327,6 +373,7 @@ export default function MobilePage() {
                     else if (activeTab === 'shortMid') removeShortMid(code);
                     else removeCandidate(code);
                 }}
+                onRemoveTag={handleRemoveTag}
                 onEditTags={setEditingStockCode}
             />
 
