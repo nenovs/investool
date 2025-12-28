@@ -154,11 +154,26 @@ export default function MobilePage() {
                 const newMap = new Map(newData.map(s => [s.code, s]));
                 return configList.map(p => newMap.get(p.code) || currentMap.get(p.code) || null).filter((s): s is StockData => s !== null);
             };
-            if (portfolio.length > 0) fetchQuotesBatch(portfolio.map(p => p.code)).then(q => setStockData(prev => processQuotes(q, prev, portfolio)));
-            if (sectors.length > 0) fetchQuotesBatch(sectors.map(p => p.code)).then(q => setSectorData(prev => processQuotes(q, prev, sectors, true)));
-            if (candidates.length > 0) fetchQuotesBatch(candidates.map(p => p.code)).then(q => setCandidateData(prev => processQuotes(q, prev, candidates)));
-            if (long2026.length > 0) fetchQuotesBatch(long2026.map(p => p.code)).then(q => setLong2026Data(prev => processQuotes(q, prev, long2026)));
-            if (shortMid.length > 0) fetchQuotesBatch(shortMid.map(p => p.code)).then(q => setShortMidData(prev => processQuotes(q, prev, shortMid)));
+            if (portfolio.length > 0) {
+                const codes = portfolio.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+                if (codes.length > 0) fetchQuotesBatch(codes).then(q => setStockData(prev => processQuotes(q, prev, portfolio)));
+            }
+            if (sectors.length > 0) {
+                const codes = sectors.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+                if (codes.length > 0) fetchQuotesBatch(codes).then(q => setSectorData(prev => processQuotes(q, prev, sectors, true)));
+            }
+            if (candidates.length > 0) {
+                const codes = candidates.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+                if (codes.length > 0) fetchQuotesBatch(codes).then(q => setCandidateData(prev => processQuotes(q, prev, candidates)));
+            }
+            if (long2026.length > 0) {
+                const codes = long2026.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+                if (codes.length > 0) fetchQuotesBatch(codes).then(q => setLong2026Data(prev => processQuotes(q, prev, long2026)));
+            }
+            if (shortMid.length > 0) {
+                const codes = shortMid.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+                if (codes.length > 0) fetchQuotesBatch(codes).then(q => setShortMidData(prev => processQuotes(q, prev, shortMid)));
+            }
         };
         fetchQuotes();
         const interval = setInterval(fetchQuotes, 3000);

@@ -178,37 +178,47 @@ export default function Home() {
 
       // 1. Fetch Portfolio Quotes
       if (portfolio.length > 0) {
-        const codes = portfolio.map(p => p.code);
-        const quotes = await fetchQuotesBatch(codes);
-        if (quotes.length > 0) setStockData(prev => processQuotes(quotes, prev, portfolio));
+        const codes = portfolio.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+        if (codes.length > 0) {
+          const quotes = await fetchQuotesBatch(codes);
+          if (quotes.length > 0) setStockData(prev => processQuotes(quotes, prev, portfolio));
+        }
       }
 
       // 2. Fetch Sector Quotes
       if (sectors.length > 0) {
-        const codes = sectors.map(p => p.code);
-        const quotes = await fetchQuotesBatch(codes);
-        if (quotes.length > 0) setSectorData(prev => processQuotes(quotes, prev, sectors, true));
+        const codes = sectors.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+        if (codes.length > 0) {
+          const quotes = await fetchQuotesBatch(codes);
+          if (quotes.length > 0) setSectorData(prev => processQuotes(quotes, prev, sectors, true));
+        }
       }
 
       // 3. Fetch Candidate Quotes
       if (candidates.length > 0) {
-        const codes = candidates.map(p => p.code);
-        const quotes = await fetchQuotesBatch(codes);
-        if (quotes.length > 0) setCandidateData(prev => processQuotes(quotes, prev, candidates));
+        const codes = candidates.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+        if (codes.length > 0) {
+          const quotes = await fetchQuotesBatch(codes);
+          if (quotes.length > 0) setCandidateData(prev => processQuotes(quotes, prev, candidates));
+        }
       }
 
       // 4. Fetch 2026 Quotes
       if (long2026.length > 0) {
-        const codes = long2026.map(p => p.code);
-        const quotes = await fetchQuotesBatch(codes);
-        if (quotes.length > 0) setLong2026Data(prev => processQuotes(quotes, prev, long2026));
+        const codes = long2026.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+        if (codes.length > 0) {
+          const quotes = await fetchQuotesBatch(codes);
+          if (quotes.length > 0) setLong2026Data(prev => processQuotes(quotes, prev, long2026));
+        }
       }
 
       // 5. Fetch Short/Mid Quotes
       if (shortMid.length > 0) {
-        const codes = shortMid.map(p => p.code);
-        const quotes = await fetchQuotesBatch(codes);
-        if (quotes.length > 0) setShortMidData(prev => processQuotes(quotes, prev, shortMid));
+        const codes = shortMid.map(p => p.code).filter(c => /^[a-zA-Z0-9]+$/.test(c));
+        if (codes.length > 0) {
+          const quotes = await fetchQuotesBatch(codes);
+          if (quotes.length > 0) setShortMidData(prev => processQuotes(quotes, prev, shortMid));
+        }
       }
     };
 
